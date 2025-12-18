@@ -1,0 +1,72 @@
+{% extends "core/base.html" %}
+{% block title %}Registrar Riesgo{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 700px;">
+
+    <!-- CABECERA -->
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+        <h1 class="text-danger fs-3 fw-bold m-0">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            Registrar Riesgo para {{ ficha.alumno.nombre }}
+        </h1>
+
+        <a href="{% url 'detalle_ficha' ficha.id %}" 
+           class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Volver a la Ficha
+        </a>
+    </div>
+
+    <!-- FORMULARIO -->
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="card shadow-lg p-4 border-start border-4 border-danger">
+
+            <!-- NIVEL DE RIESGO -->
+            <div class="mb-4">
+                <label for="id_nivel" class="form-label fw-bold">
+                    Nivel de Riesgo <span class="text-danger">*</span>
+                </label>
+
+                <select name="nivel" id="id_nivel" 
+                        class="form-select form-select-lg" required>
+                    <option value="">— Seleccione el nivel de riesgo —</option>
+                    <option value="BAJO">BAJO (Riesgo mínimo)</option>
+                    <option value="MEDIO">MEDIO (Requiere seguimiento)</option>
+                    <option value="ALTO">ALTO (Acción inmediata)</option>
+                    <option value="CRITICO">CRÍTICO (Intervención urgente)</option>
+                </select>
+
+                <div class="form-text">
+                    Este valor actualizará el nivel de riesgo del alumno en el sistema.
+                </div>
+            </div>
+
+            <!-- DESCRIPCIÓN -->
+            <div class="mb-5">
+                <label for="id_descripcion" class="form-label fw-bold">
+                    Detalle / Justificación del Riesgo <span class="text-danger">*</span>
+                </label>
+
+                <textarea name="descripcion" id="id_descripcion" 
+                          class="form-control" rows="4"
+                          placeholder="Describe los factores, señales o eventos que justifican este nivel de riesgo..." required></textarea>
+            </div>
+
+            <!-- BOTONES -->
+            <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'detalle_ficha' ficha.id %}" 
+                   class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-x-circle-fill me-1"></i> Cancelar
+                </a>
+
+                <button type="submit" class="btn btn-danger px-4">
+                    <i class="bi bi-save-fill me-1"></i> Guardar Riesgo
+                </button>
+            </div>
+
+        </div>
+    </form>
+</div>
+{% endblock %}

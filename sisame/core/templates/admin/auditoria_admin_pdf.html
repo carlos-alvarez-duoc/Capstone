@@ -1,0 +1,138 @@
+<!-- admin/auditoria_admin_pdf.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ titulo }}</title>
+    <style>
+        body {
+            font-family: DejaVu Sans, Helvetica, Arial, sans-serif;
+            font-size: 11px;
+        }
+        h1, h2 {
+            text-align: center;
+            margin: 4px 0;
+        }
+        h2 {
+            margin-top: 12px;
+            font-size: 13px;
+        }
+        .meta {
+            font-size: 9px;
+            margin-bottom: 10px;
+        }
+        .meta span {
+            display: inline-block;
+            margin-right: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+        th, td {
+            border: 0.5px solid #444;
+            padding: 4px;
+        }
+        th {
+            background-color: #eeeeee;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .badge {
+            border: 0.5px solid #444;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-size: 9px;
+        }
+    </style>
+</head>
+<body>
+    <h1>{{ titulo }}</h1>
+
+    <div class="meta">
+        <span><strong>Generado en:</strong> {{ generado_en|date:"d-m-Y H:i" }}</span>
+        {% if filtro_psicologo or filtro_fecha_desde or filtro_fecha_hasta %}
+            <span><strong>Filtros:</strong></span>
+            {% if filtro_psicologo %}
+                <span class="badge">Psicólogo ID: {{ filtro_psicologo }}</span>
+            {% endif %}
+            {% if filtro_fecha_desde %}
+                <span class="badge">Desde: {{ filtro_fecha_desde }}</span>
+            {% endif %}
+            {% if filtro_fecha_hasta %}
+                <span class="badge">Hasta: {{ filtro_fecha_hasta }}</span>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <h2>Resumen general</h2>
+    <table>
+        <tr>
+            <th>Métrica</th>
+            <th class="text-right">Valor</th>
+        </tr>
+        <tr>
+            <td>Total de alumnos</td>
+            <td class="text-right">{{ total_alumnos }}</td>
+        </tr>
+        <tr>
+            <td>Total de fichas clínicas</td>
+            <td class="text-right">{{ total_fichas }}</td>
+        </tr>
+        <tr>
+            <td>Total de atenciones</td>
+            <td class="text-right">{{ total_atenciones }}</td>
+        </tr>
+    </table>
+
+    <h2>Fichas por psicólogo</h2>
+    <table>
+        <tr>
+            <th>Psicólogo</th>
+            <th class="text-right">Total de fichas</th>
+        </tr>
+        {% for fila in fichas_por_psicologo %}
+            <tr>
+                <td>
+                    {% if fila.psicologo__first_name or fila.psicologo__last_name %}
+                        {{ fila.psicologo__first_name }} {{ fila.psicologo__last_name }}
+                    {% else %}
+                        Sin nombre (usuario)
+                    {% endif %}
+                </td>
+                <td class="text-right">{{ fila.total }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="2">No hay fichas registradas con los filtros actuales.</td>
+            </tr>
+        {% endfor %}
+    </table>
+
+    <h2>Atenciones por psicólogo</h2>
+    <table>
+        <tr>
+            <th>Psicólogo</th>
+            <th class="text-right">Total de atenciones</th>
+        </tr>
+        {% for fila in atenciones_por_psicologo %}
+            <tr>
+                <td>
+                    {% if fila.psicologo__first_name or fila.psicologo__last_name %}
+                        {{ fila.psicologo__first_name }} {{ fila.psicologo__last_name }}
+                    {% else %}
+                        Sin nombre (usuario)
+                    {% endif %}
+                </td>
+                <td class="text-right">{{ fila.total }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="2">No hay atenciones registradas con los filtros actuales.</td>
+            </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

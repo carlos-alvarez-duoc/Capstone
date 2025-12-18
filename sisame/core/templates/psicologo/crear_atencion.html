@@ -1,0 +1,122 @@
+{% extends "core/base.html" %}
+{% block title %}Registrar Atención{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- CABECERA -->
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+        <h1 class="text-primary fs-3 fw-bold">
+            <i class="bi bi-journal-medical me-2"></i>
+            Registrar Atención Psicológica
+        </h1>
+
+        {% if ficha %}
+            <a href="{% url 'detalle_ficha' ficha.id %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Volver a la Ficha
+            </a>
+        {% else %}
+            <a href="{% url 'lista_fichas' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Volver al Listado
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- CARD PRINCIPAL -->
+    <div class="card shadow-lg border-0 mb-5">
+        <div class="card-body p-5">
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <!-- DATOS SUPERIORES -->
+                <div class="row g-4 mb-4">
+
+                    <!-- FICHA -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Ficha Asociada <span class="text-danger">*</span></label>
+
+                        {% if ficha %}
+                            <input type="hidden" name="ficha" value="{{ ficha.id }}">
+                            <input type="text" class="form-control" 
+                                   value="{{ ficha.alumno.nombre }} (Ficha #{{ ficha.id }})" readonly>
+                        {% else %}
+                            {{ form.ficha }}
+                        {% endif %}
+                    </div>
+
+                    <!-- FECHA -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold" for="id_fecha">Fecha de Atención <span class="text-danger">*</span></label>
+                        {{ form.fecha }}
+                        {% if form.fecha.errors %}
+                            <div class="alert alert-danger p-1 mt-1 small">{{ form.fecha.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- MÉTODO -->
+                    <div class="col-12">
+                        <label class="form-label fw-bold" for="id_metodo">Método de Atención <span class="text-danger">*</span></label>
+                        {{ form.metodo }}
+                        {% if form.metodo.errors %}
+                            <div class="alert alert-danger p-1 mt-1 small">{{ form.metodo.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <hr class="my-5">
+
+                <!-- DESCRIPCIÓN -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold" for="id_descripcion">
+                        Descripción / Resumen de la Sesión <span class="text-danger">*</span>
+                    </label>
+                    {{ form.descripcion }}
+                    {% if form.descripcion.errors %}
+                        <div class="alert alert-danger p-1 mt-1 small">{{ form.descripcion.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- NOTAS -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold" for="id_notas">Notas Adicionales (Opcional)</label>
+                    {{ form.notas }}
+                    {% if form.notas.errors %}
+                        <div class="alert alert-danger p-1 mt-1 small">{{ form.notas.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- PLAN DE TRABAJO -->
+                <div class="mb-5">
+                    <label class="form-label fw-bold" for="id_plan_trabajo">Plan de Trabajo / Próximos Pasos (Opcional)</label>
+                    {{ form.plan_trabajo }}
+                    {% if form.plan_trabajo.errors %}
+                        <div class="alert alert-danger p-1 mt-1 small">{{ form.plan_trabajo.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- BOTONES -->
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    {% if ficha %}
+                        <a href="{% url 'detalle_ficha' ficha.id %}" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-x-circle-fill me-1"></i> Cancelar
+                        </a>
+                    {% else %}
+                        <a href="{% url 'lista_fichas' %}" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-x-circle-fill me-1"></i> Cancelar
+                        </a>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="bi bi-save-fill me-1"></i> Guardar Atención
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

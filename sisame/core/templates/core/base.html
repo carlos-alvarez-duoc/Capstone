@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SISAME - Sistema Integral de Apoyo Psicológico Escolar{% endblock %}</title>
+
+    <!-- Bootstrap principal -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Iconos Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        /* ============================================
+           === ESTILOS BASE Y ESTRUCTURA GENERAL ===
+           ============================================ */
+        html, body {
+            height: 100%;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            background-color: #f8f9fa;
+            font-family: 'Roboto', 'Segoe UI', sans-serif;
+            padding-top: 60px; /* Compensa el navbar fijo */
+        }
+        .navbar-custom {
+            background-color: #004b87;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        main {
+            flex: 1 0 auto;
+            padding-top: 1rem;
+            padding-bottom: 70px;
+        }
+        footer {
+            flex-shrink: 0;
+            background-color: #004b87;
+            color: rgba(255, 255, 255, 0.85);
+            padding: 15px 10px;
+            width: 100%;
+        }
+        .logout-form {
+            display: inline;
+        }
+        .alert-fixed {
+            position: fixed;
+            top: 65px; /* Justo debajo del navbar */
+            right: 20px;
+            z-index: 1050;
+            max-width: 400px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ============================================
+         === NAVBAR SUPERIOR ===
+         ============================================ -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="{% url 'redirigir_por_rol' %}">
+                SISAME
+            </a>
+            <span class="navbar-text d-none d-lg-block text-white-50 ms-3 me-auto">
+                Sistema Integral de Apoyo Psicológico Escolar
+            </span>
+
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item me-3 d-none d-sm-block">
+                            <span class="navbar-text user-info text-white">
+                                Conectado como: <strong>{{ user.nombre }}</strong> 
+                                (<small>{{ user.get_rol_display }}</small>)
+                            </span>
+                        </li>
+
+                        <li class="nav-item">
+                            <form method="post" action="{% url 'logout_personalizado' %}" class="logout-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-light">
+                                    Cerrar sesión
+                                </button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a href="{% url 'login_personalizado' %}" class="btn btn-sm btn-outline-light">
+                                Iniciar sesión
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============================================
+         === CONTENIDO PRINCIPAL ===
+         ============================================ -->
+    <main class="container">
+        <!-- Mensajes flotantes -->
+        <div class="alert-fixed">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        {% block content %}
+        <div class="text-center pt-5">
+            <h2 class="text-primary">Bienvenido a SISAME</h2>
+            <p class="text-muted">Utilice el menú superior para navegar.</p>
+        </div>
+        {% endblock %}
+    </main>
+
+    <!-- ============================================
+         === PIE DE PÁGINA ===
+         ============================================ -->
+    <footer class="text-center">
+        <small>&copy; 2025 SISAME - Apoyo Psicológico Escolar | Todos los derechos reservados.</small>
+    </footer>
+
+    <!-- Scripts Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

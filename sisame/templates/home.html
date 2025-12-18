@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio{% endblock %}
+
+{% block content %}
+<div class="text-center">
+  <h1>Bienvenido a SISAME</h1>
+  <p>Sistema Integral de Apoyo Psicológico</p>
+
+  <a class="btn btn-primary" href="{% url 'administracion:usuarios_list' %}">Ver Usuarios</a>
+</div>
+{% endblock %}

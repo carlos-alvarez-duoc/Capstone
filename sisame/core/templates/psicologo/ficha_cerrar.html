@@ -1,0 +1,178 @@
+{% extends "core/base.html" %}
+{% block title %}Cerrar Ficha Clínica{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 700px;">
+
+    <form method="post" id="form-cierre" novalidate>
+        {% csrf_token %}
+
+        <!-- 1. Motivo principal -->
+        <div class="mb-4">
+            <label class="form-label fw-bold">Motivo principal del cierre</label>
+            {{ form.motivo_principal }}
+        </div>
+
+        <!-- 2. Intervenciones -->
+        <div class="mb-4">
+            <label class="form-label fw-bold">Intervenciones / acciones realizadas</label>
+            {{ form.intervenciones }}
+        </div>
+
+        <!-- 3. Indicaciones -->
+        <div class="mb-4">
+            <label class="form-label fw-bold">Indicaciones / derivación / observaciones finales</label>
+            {{ form.indicaciones }}
+        </div>
+
+        <!-- Campo oculto donde unificas los 3 textos -->
+        <div style="display:none;">
+            {{ form.cierre_motivo }}
+        </div>
+
+        <!-- SELECT DE RUTAS -->
+        <div class="mb-4">
+            <label class="form-label fw-bold">Derivar a centro / ruta (opcional)</label>
+            <select name="ruta_derivacion" id="id_ruta_derivacion" class="form-select">
+                <option value="">-- No derivar --</option>
+                {% for ruta in rutas %}
+                    <option
+                        value="{{ ruta.id }}"
+                        data-geojson="{{ ruta.geojson|escape }}"
+                    >
+                        {{ ruta.nombre }}
+                    </option>
+                {% endfor %}
+            </select>
+            <div class="form-text">Estas rutas vienen del mapa del administrador.</div>
+        </div>
+
+        <!-- MAPA VISIBLE PARA EL USUARIO -->
+        <div class="mb-4" id="map-container" style="display:none;">
+            <label class="form-label fw-bold mb-2">Ubicación / Ruta seleccionada</label>
+            <div id="map" style="height: 300px; width: 100%; border-radius: 10px;"></div>
+        </div>
+
+        <!-- MAPA OCULTO PARA GENERAR LA IMAGEN PDF -->
+        <div id="pdf-map-container" style="position:absolute; left:-9999px; top:-9999px; width:600px; height:300px; background:#fff;">
+            <div id="pdf-map" style="width:600px; height:300px;"></div>
+        </div>
+
+        <!-- hidden para la imagen base64 del mapa -->
+        {{ form.mapa_base64 }}
+
+        <!-- BOTONES -->
+        <div class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top">
+            <a href="{% url 'detalle_ficha' ficha.id %}" class="btn btn-outline-secondary px-4">
+                Cancelar
+            </a>
+            <button type="submit" class="btn btn-danger btn-lg px-4">
+                Cerrar Ficha
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- ========== Leaflet ========== -->
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  crossorigin=""
+/>
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  crossorigin=""
+></script>
+
+<!-- html2canvas para capturar mapa -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const select = document.getElementById("id_ruta_derivacion");
+    const mapContainer = document.getElementById("map-container");
+    const form = document.getElementById("form-cierre");
+    const mapaHidden = document.getElementById("id_mapa_base64");
+
+    let map = L.map("map").setView([-33.45, -70.66], 12);
+
+    // Capa base
+    const tileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+    }).addTo(map);
+
+    let routeLayer = null;
+
+    function renderRoute(option) {
+        const rawGeojson = option.getAttribute("data-geojson");
+
+        if (!rawGeojson) {
+            mapContainer.style.display = "none";
+            if (routeLayer) map.removeLayer(routeLayer);
+            return;
+        }
+
+        mapContainer.style.display = "block";
+
+        setTimeout(() => map.invalidateSize(), 150);
+
+        if (routeLayer) map.removeLayer(routeLayer);
+
+        let geojsonObj;
+        try {
+            geojsonObj = JSON.parse(rawGeojson);
+        } catch (e) {
+            console.warn("GeoJSON inválido:", rawGeojson);
+            return;
+        }
+
+        routeLayer = L.geoJSON(geojsonObj).addTo(map);
+
+        try {
+            map.fitBounds(routeLayer.getBounds(), { padding: [20, 20] });
+        } catch (e) {
+            try {
+                map.setView(routeLayer.getLatLng(), 15);
+            } catch {}
+        }
+    }
+
+    // Cambio de ruta
+    select.addEventListener("change", () => {
+        const option = select.options[select.selectedIndex];
+        if (!option.value) {
+            mapContainer.style.display = "none";
+            if (routeLayer) map.removeLayer(routeLayer);
+            return;
+        }
+        renderRoute(option);
+    });
+
+    // Si ya venía seleccionado
+    if (select.value) renderRoute(select.options[select.selectedIndex]);
+
+    // CAPTURA DEL MAPA ANTES DE ENVIAR
+    form.addEventListener("submit", function (e) {
+
+        if (!mapaHidden || mapContainer.style.display === "none") {
+            return;
+        }
+
+        e.preventDefault();
+
+        setTimeout(async () => {
+            const canvas = await html2canvas(document.getElementById("map"), {
+                useCORS: true
+            });
+
+            mapaHidden.value = canvas.toDataURL("image/png");
+
+            form.submit();
+        }, 700);
+    });
+});
+</script>
+
+{% endblock %}

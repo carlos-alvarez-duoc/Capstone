@@ -1,0 +1,105 @@
+{% extends "core/base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- CABECERA -->
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+        <h1 class="text-primary fs-3 fw-bold m-0">
+            <i class="bi bi-calendar-plus me-2"></i> {{ titulo }}
+        </h1>
+
+        <a href="{% url 'agenda_list' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Volver a la Agenda
+        </a>
+    </div>
+
+    <!-- CARD -->
+    <div class="card shadow-lg border-0">
+        <div class="card-body p-4">
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <h4 class="mb-4 text-secondary border-bottom pb-2">Detalles de la Cita</h4>
+
+                <!-- Alumno -->
+                <div class="mb-3">
+                    <label for="id_alumno" class="form-label fw-bold">
+                        Alumno/a <span class="text-danger">*</span>
+                    </label>
+                    {{ form.alumno }}
+                    <div class="form-text">Selecciona al alumno para la sesión agendada.</div>
+
+                    {% for error in form.alumno.errors %}
+                        <div class="alert alert-danger p-1 mt-1 small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- Fecha y Hora -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="id_fecha" class="form-label fw-bold">
+                            Fecha <span class="text-danger">*</span>
+                        </label>
+                        {{ form.fecha }}
+                        {% for error in form.fecha.errors %}
+                            <div class="alert alert-danger p-1 mt-1 small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="id_hora" class="form-label fw-bold">
+                            Hora <span class="text-danger">*</span>
+                        </label>
+                        {{ form.hora }}
+                        {% for error in form.hora.errors %}
+                            <div class="alert alert-danger p-1 mt-1 small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Descripción -->
+                <div class="mb-3">
+                    <label for="id_descripcion" class="form-label fw-bold">
+                        Motivo o Detalle de la Cita
+                    </label>
+                    {{ form.descripcion }}
+                    <div class="form-text">
+                        Describe el motivo de la sesión o el tema a tratar.
+                    </div>
+
+                    {% for error in form.descripcion.errors %}
+                        <div class="alert alert-danger p-1 mt-1 small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- Estado -->
+                <div class="mb-4">
+                    <label for="id_estado" class="form-label fw-bold">
+                        Estado de la Cita
+                    </label>
+                    {{ form.estado }}
+                    {% for error in form.estado.errors %}
+                        <div class="alert alert-danger p-1 mt-1 small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- BOTONES -->
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'agenda_list' %}" class="btn btn-outline-secondary px-4">
+                        <i class="bi bi-x-circle-fill me-1"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="bi bi-save-fill me-1"></i> Guardar Cita
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Inicio - SISAME{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card shadow-lg border-0 text-center p-5" style="max-width: 480px; width: 100%; border-radius: 15px;">
+        <h2 class="fw-bold text-primary mb-3">Bienvenido a SISAME</h2>
+        <p class="text-muted mb-4">Sistema Integral de Apoyo Psicológico Escolar</p>
+
+        {% if not user.is_authenticated %}
+            <a href="{% url 'login_personalizado' %}" 
+               class="btn btn-primary btn-lg px-5 fw-semibold" 
+               style="background-color: #004b87; border: none; border-radius: 10px;">
+               <i class="bi bi-box-arrow-in-right me-2"></i> Iniciar Sesión
+            </a>
+        {% else %}
+            <div class="alert alert-success mt-3 mb-4">
+                <i class="bi bi-person-circle me-2"></i>
+                Bienvenido <strong>{{ user.nombre }}</strong> ({{ user.get_rol_display }})
+            </div>
+            <a href="{% url 'redirigir_por_rol' %}" 
+               class="btn btn-outline-primary px-4 fw-semibold" 
+               style="border-radius: 10px;">
+               <i class="bi bi-speedometer2 me-1"></i> Ir a mi Panel
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

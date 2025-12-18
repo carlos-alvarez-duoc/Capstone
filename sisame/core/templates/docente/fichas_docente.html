@@ -1,0 +1,69 @@
+{% extends "core/base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <h3 class="fw-bold text-primary mb-3">{{ titulo }}</h3>
+  <p class="text-muted">Curso: {{ alumno.curso }} | Establecimiento: {{ alumno.establecimiento }}</p>
+
+  <a href="{% url 'dashboard_docente' %}" class="btn btn-secondary btn-sm mb-4">
+    ← Volver al Panel
+  </a>
+
+  {% if ultima_ficha %}
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-primary text-white fw-bold">
+        Estado General
+      </div>
+      <div class="card-body">
+        <p><strong>Fecha de creación:</strong> {{ ultima_ficha.fecha_creacion|date:"d-m-Y" }}</p>
+        <p><strong>Motivo de consulta:</strong> {{ ultima_ficha.motivo_consulta|default:"Sin registro" }}</p>
+        <p><strong>Estado actual:</strong>
+          <span class="badge bg-{% if ultima_ficha.estado == 'ABIERTA' %}primary
+                                  {% elif ultima_ficha.estado == 'EN_SEGUIMIENTO' %}warning text-dark
+                                  {% else %}success{% endif %}">
+            {{ ultima_ficha.estado }}
+          </span>
+        </p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-light fw-bold border-bottom">
+        Últimas Recomendaciones del Psicólogo
+      </div>
+      <div class="card-body">
+        {% if seguimientos %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Fecha</th>
+                  <th>Descripción</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in seguimientos %}
+                <tr>
+                  <td>{{ s.fecha|date:"d-m-Y" }}</td>
+                  <td>{{ s.descripcion|linebreaksbr }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="alert alert-info mb-0">
+            No existen recomendaciones registradas en la ficha.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <div class="alert alert-info">
+      No existen fichas clínicas registradas para este alumno.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

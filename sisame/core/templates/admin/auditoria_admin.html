@@ -1,0 +1,152 @@
+{% extends "core/base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="text-primary mb-4">
+        <i class="bi bi-clipboard-data"></i> {{ titulo }}
+    </h1>
+
+    <!-- Filtros de auditoría -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Filtros de auditoría</h5>
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="id_psicologo" class="form-label">Psicólogo</label>
+                    <select name="psicologo" id="id_psicologo" class="form-select form-select-sm">
+                        <option value="">Todos</option>
+                        {% for p in psicologos %}
+                            <option value="{{ p.psicologo_id }}"
+                                {% if p.psicologo_id|stringformat:"s" == filtro_psicologo %}selected{% endif %}>
+                                {{ p.psicologo__first_name }} {{ p.psicologo__last_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="id_desde" class="form-label">Desde</label>
+                    <input type="date" name="desde" id="id_desde"
+                           class="form-control form-control-sm"
+                           value="{{ filtro_fecha_desde }}">
+                </div>
+
+                <div class="col-md-3">
+                    <label for="id_hasta" class="form-label">Hasta</label>
+                    <input type="date" name="hasta" id="id_hasta"
+                           class="form-control form-control-sm"
+                           value="{{ filtro_fecha_hasta }}">
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm flex-fill">
+                        <i class="bi bi-funnel"></i> Filtrar
+                    </button>
+                    <a href="{% url 'auditoria_admin' %}" class="btn btn-outline-secondary btn-sm flex-fill">
+                        Limpiar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Botones de exportación respetando filtros actuales -->
+    <div class="d-flex justify-content-end mb-3 gap-2">
+        <a href="{% url 'auditoria_admin_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-file-earmark-pdf"></i> Descargar PDF
+        </a>
+        <a href="{% url 'auditoria_admin_excel' %}?{{ request.GET.urlencode }}" class="btn btn-outline-success btn-sm">
+            <i class="bi bi-file-earmark-spreadsheet"></i> Exportar a Excel
+        </a>
+    </div>
+
+    <!-- Tarjetas de métricas -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Total de Alumnos</h5>
+                    <p class="display-6 fw-bold">{{ total_alumnos }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mt-3 mt-md-0">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Total de Fichas Clínicas</h5>
+                    <p class="display-6 fw-bold">{{ total_fichas }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mt-3 mt-md-0">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Total de Atenciones</h5>
+                    <p class="display-6 fw-bold">{{ total_atenciones }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="mt-4 mb-3">Fichas por Psicólogo</h3>
+    <div class="table-responsive mb-4">
+        <table class="table table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Psicólogo</th>
+                    <th>Total de Fichas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in fichas_por_psicologo %}
+                    <tr>
+                        <td>
+                            {% if fila.psicologo__first_name or fila.psicologo__last_name %}
+                                {{ fila.psicologo__first_name }} {{ fila.psicologo__last_name }}
+                            {% else %}
+                                <span class="text-muted">Sin nombre (usuario)</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ fila.total }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2" class="text-center text-muted">No hay fichas registradas con los filtros actuales.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="mt-4 mb-3">Atenciones por Psicólogo</h3>
+    <div class="table-responsive mb-4">
+        <table class="table table-striped align-middle">
+            <thead class="table-secondary">
+                <tr>
+                    <th>Psicólogo</th>
+                    <th>Total de Atenciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in atenciones_por_psicologo %}
+                    <tr>
+                        <td>
+                            {% if fila.psicologo__first_name or fila.psicologo__last_name %}
+                                {{ fila.psicologo__first_name }} {{ fila.psicologo__last_name }}
+                            {% else %}
+                                <span class="text-muted">Sin nombre (usuario)</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ fila.total }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2" class="text-center text-muted">No hay atenciones registradas con los filtros actuales.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

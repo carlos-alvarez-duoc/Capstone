@@ -1,0 +1,80 @@
+{% extends "core/base.html" %}
+{% block title %}Gestión de Usuarios - SISAME{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+        <h1 class="text-primary fs-3 mb-0 fw-bold">
+            <i class="bi bi-person-gear me-2"></i> Gestión de Usuarios
+        </h1>
+        <a href="{% url 'crear_usuario' %}" class="btn btn-success">
+            <i class="bi bi-person-plus-fill me-1"></i> Crear Nuevo Usuario
+        </a>
+    </div>
+
+    <div class="card shadow-lg border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="bg-primary text-white">
+                        <tr>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Email</th>
+                            <th scope="col" class="text-center">Rol</th>
+                            <th scope="col" class="text-center">Activo</th>
+                            <th scope="col" class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in usuarios %}
+                        <tr>
+                            <td class="fw-bold">
+                                {% if usuario.first_name or usuario.last_name %}
+                                    {{ usuario.first_name }} {{ usuario.last_name }}
+                                {% else %}
+                                    {{ usuario.username }}
+                                {% endif %}
+                            </td>
+
+                            <td>{{ usuario.email }}</td>
+                            <td class="text-center">
+                                {% with rol=usuario.rol %}
+                                <span class="badge 
+                                    {% if rol == 'ADM' %}bg-danger
+                                    {% elif rol == 'PSI' %}bg-info
+                                    {% elif rol == 'DOC' %}bg-warning text-dark
+                                    {% elif rol == 'APO' %}bg-secondary
+                                    {% else %}bg-light text-dark border{% endif %}">
+                                    {{ usuario.get_rol_display }}
+                                </span>
+                                {% endwith %}
+                            </td>
+                            <td class="text-center">
+                                {% if usuario.is_active %}
+                                    <i class="bi bi-check-circle-fill text-success" title="Activo"></i>
+                                {% else %}
+                                    <i class="bi bi-x-circle-fill text-danger" title="Inactivo"></i>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <a href="{% url 'editar_usuario' usuario.id %}" class="btn btn-sm btn-outline-primary" title="Editar usuario">
+                                    <i class="bi bi-pencil"></i> Editar
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                <i class="bi bi-info-circle me-1"></i> No hay usuarios registrados en el sistema.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

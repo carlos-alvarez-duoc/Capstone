@@ -1,0 +1,316 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Mapa de Rutas | SISAME{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+  <h3 class="mb-3">
+    <i class="bi bi-map-fill"></i> Mapa de rutas 
+  </h3>
+
+  <div class="row">
+    <!-- MAPA -->
+    <div class="col-lg-8 mb-3">
+      <div class="card shadow-sm">
+        <div class="card-body p-0">
+          <div id="map" style="height: 520px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL DERECHO -->
+    <div class="col-lg-4 mb-3">
+      <div class="card shadow-sm mb-3">
+        <div class="card-header bg-primary text-white">
+          Nueva / Editar ruta
+        </div>
+        <div class="card-body">
+          <div class="mb-2">
+            <label class="form-label">Dirección detectada</label>
+            <input id="direccion" type="text" class="form-control" placeholder="Haz click en el mapa" />
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Nombre / Alias de la ruta</label>
+            <input id="nombre" type="text" class="form-control" placeholder="Ej: Ruta Policlínico VP" />
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Descripción</label>
+            <textarea id="descripcion" class="form-control" rows="2"></textarea>
+          </div>
+
+          <input type="hidden" id="geojson" />
+
+          <div class="d-flex gap-2">
+            <button id="btn-guardar" class="btn btn-success btn-sm flex-fill">
+              <i class="bi bi-save"></i> Guardar
+            </button>
+            <button id="btn-cancelar" class="btn btn-secondary btn-sm">
+              <i class="bi bi-x"></i>
+            </button>
+          </div>
+
+          <small class="text-muted d-block mt-2">
+            1) Haz click en el mapa. 2) Se completa la dirección. 3) Pon un nombre. 4) Guarda.
+          </small>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-header bg-light">
+          Rutas creadas
+        </div>
+        <ul class="list-group list-group-flush" id="lista-rutas">
+          {% for r in rutas %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <strong>{{ r.nombre }}</strong><br>
+              <small class="text-muted">{{ r.descripcion|default:"(sin descripción)" }}</small>
+            </div>
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-outline-primary btn-sm js-editar" data-id="{{ r.id }}">Ver</button>
+              <button class="btn btn-outline-danger btn-sm js-borrar" data-id="{{ r.id }}">X</button>
+            </div>
+          </li>
+          {% empty %}
+          <li class="list-group-item text-muted">No hay rutas aún.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Leaflet -->
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+  crossorigin=""
+/>
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+  crossorigin=""
+></script>
+
+<!-- Plugin geocoder (para el buscador arriba a la derecha) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+<script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const map = L.map("map").setView([-33.45, -70.66], 12); // Santiago por defecto
+
+  // Capa base bonita
+  L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap",
+  }).addTo(map);
+
+  // Buscador (arriba a la izquierda)
+  if (typeof L.Control.Geocoder !== "undefined") {
+    L.Control.geocoder({
+      defaultMarkGeocode: true
+    }).addTo(map);
+  }
+
+  let marker = null;
+  let editandoId = null; // cuando sea null = create
+
+  const inputDireccion = document.getElementById("direccion");
+  const inputNombre = document.getElementById("nombre");
+  const inputDescripcion = document.getElementById("descripcion");
+  const inputGeojson = document.getElementById("geojson");
+  const btnGuardar = document.getElementById("btn-guardar");
+  const btnCancelar = document.getElementById("btn-cancelar");
+  const listaRutas = document.getElementById("lista-rutas");
+
+  // CLICK EN MAPA
+  map.on("click", async function (e) {
+    const { lat, lng } = e.latlng;
+
+    // pon/actualiza marcador
+    if (marker) {
+      marker.setLatLng(e.latlng);
+    } else {
+      marker = L.marker(e.latlng, { draggable: true }).addTo(map);
+      marker.on("dragend", onMarkerMoved);
+    }
+
+    // guarda geojson
+    const geojsonPoint = {
+      type: "Point",
+      coordinates: [lng, lat],
+    };
+    inputGeojson.value = JSON.stringify(geojsonPoint);
+
+    // saca dirección por Nominatim
+    const direccion = await reverseGeocode(lat, lng);
+    if (direccion) {
+      inputDireccion.value = direccion;
+      // si no hay nombre, usa la dirección como nombre
+      if (!inputNombre.value) inputNombre.value = direccion;
+    }
+  });
+
+  async function onMarkerMoved(ev) {
+    const { lat, lng } = ev.target.getLatLng();
+    const geojsonPoint = {
+      type: "Point",
+      coordinates: [lng, lat],
+    };
+    inputGeojson.value = JSON.stringify(geojsonPoint);
+    const direccion = await reverseGeocode(lat, lng);
+    if (direccion) {
+      inputDireccion.value = direccion;
+      if (!inputNombre.value) inputNombre.value = direccion;
+    }
+  }
+
+  async function reverseGeocode(lat, lng) {
+    try {
+      const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`;
+      const resp = await fetch(url, {
+        headers: {
+          "Accept-Language": "es",
+        },
+      });
+      const data = await resp.json();
+      return data.display_name || "";
+    } catch (err) {
+      console.error(err);
+      return "";
+    }
+  }
+
+  // GUARDAR / ACTUALIZAR
+  btnGuardar.addEventListener("click", async function () {
+    const nombre = inputNombre.value.trim();
+    const descripcion = inputDescripcion.value.trim();
+    const direccion = inputDireccion.value.trim();
+    const geojson = inputGeojson.value.trim();
+
+    if (!geojson) {
+      alert("Primero selecciona un punto en el mapa.");
+      return;
+    }
+
+    const payload = {
+      nombre: nombre,
+      descripcion: descripcion || direccion,
+      direccion: direccion,
+      geojson: JSON.parse(geojson),
+    };
+
+    // create
+    if (!editandoId) {
+      const resp = await fetch("{% url 'guardar_ruta' %}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": "{{ csrf_token }}",
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (data.ok) {
+        window.location.reload(); // simple: recargamos lista
+      } else {
+        alert("Error al guardar: " + data.error);
+      }
+    } else {
+      // update
+      const resp = await fetch(`{% url 'actualizar_ruta' 0 %}`.replace("/0/", `/${editandoId}/`), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": "{{ csrf_token }}",
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (data.ok) {
+        window.location.reload();
+      } else {
+        alert("Error al actualizar: " + data.error);
+      }
+    }
+  });
+
+  btnCancelar.addEventListener("click", function () {
+    editandoId = null;
+    inputDireccion.value = "";
+    inputNombre.value = "";
+    inputDescripcion.value = "";
+    inputGeojson.value = "";
+    if (marker) {
+      map.removeLayer(marker);
+      marker = null;
+    }
+  });
+
+  // CLICK EN LISTA (EDITAR/BORRAR)
+  listaRutas.addEventListener("click", async function (ev) {
+    const btn = ev.target.closest("button");
+    if (!btn) return;
+
+    const id = btn.dataset.id;
+
+    // BORRAR
+    if (btn.classList.contains("js-borrar")) {
+      if (!confirm("¿Eliminar esta ruta?")) return;
+      const resp = await fetch(`{% url 'eliminar_ruta' 0 %}`.replace("/0/", `/${id}/`), {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": "{{ csrf_token }}",
+        },
+      });
+      const data = await resp.json();
+      if (data.ok) {
+        window.location.reload();
+      } else {
+        alert("No se pudo eliminar: " + data.error);
+      }
+      return;
+    }
+
+    // EDITAR / VER
+    if (btn.classList.contains("js-editar")) {
+      // pedir detalle por JSON (reusamos listar)
+      const resp = await fetch("{% url 'listar_rutas' %}");
+      const data = await resp.json();
+      if (data.ok) {
+        const ruta = data.rutas.find((r) => r.id == id);
+        if (ruta) {
+          editandoId = id;
+          inputNombre.value = ruta.nombre || "";
+          inputDescripcion.value = ruta.descripcion || "";
+          // geojson
+          if (ruta.geojson) {
+            inputGeojson.value = ruta.geojson;
+            try {
+              const gj = JSON.parse(ruta.geojson);
+              if (gj.type === "Point" && Array.isArray(gj.coordinates)) {
+                const lng = gj.coordinates[0];
+                const lat = gj.coordinates[1];
+                const latlng = L.latLng(lat, lng);
+                if (marker) {
+                    marker.setLatLng(latlng);
+                } else {
+                    marker = L.marker(latlng, { draggable: true }).addTo(map);
+                    marker.on("dragend", onMarkerMoved);
+                }
+                map.setView(latlng, 15);
+              }
+            } catch (e) {
+              console.error(e);
+            }
+          }
+        }
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

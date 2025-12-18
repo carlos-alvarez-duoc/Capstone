@@ -1,0 +1,211 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Reportes Estadísticos - SISAME{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="text-center mb-5">
+        <h1 class="fw-bold text-primary mb-2 display-5">
+            <i class="bi bi-bar-chart-fill"></i> Panel de Reportes Estadísticos
+        </h1>
+        <p class="lead text-muted">Visualiza métricas, filtra resultados y genera reportes PDF.</p>
+    </div>
+
+    <div class="row g-3 mb-5">
+        <div class="col-sm-6 col-md-3">
+            <div class="card shadow-sm border-start border-4 border-primary h-100">
+                <div class="card-body d-flex align-items-center">
+                    <i class="bi bi-people-fill text-primary display-6 me-3"></i>
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-0">Alumnos</h6>
+                        <h3 class="fw-bold mb-0">{{ total_alumnos }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+            <div class="card shadow-sm border-start border-4 border-success h-100">
+                <div class="card-body d-flex align-items-center">
+                    <i class="bi bi-journal-medical text-success display-6 me-3"></i>
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-0">Fichas Creadas</h6>
+                        <h3 class="fw-bold mb-0">{{ total_fichas }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+            <div class="card shadow-sm border-start border-4 border-warning h-100">
+                <div class="card-body d-flex align-items-center">
+                    <i class="bi bi-folder-symlink-fill text-warning display-6 me-3"></i>
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-0">Abiertas</h6>
+                        <h3 class="fw-bold mb-0">{{ fichas_abiertas }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+            <div class="card shadow-sm border-start border-4 border-info h-100">
+                <div class="card-body d-flex align-items-center">
+                    <i class="bi bi-check-circle-fill text-info display-6 me-3"></i>
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-0">Cerradas</h6>
+                        <h3 class="fw-bold mb-0">{{ fichas_cerradas }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-lg mb-5 p-4">
+        <h4 class="text-dark mb-3">
+            <i class="bi bi-filter-circle"></i> Filtros de Datos
+        </h4>
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-lg-3 col-md-6">
+                <label for="curso" class="form-label">Curso</label>
+                <select id="curso" name="curso" class="form-select">
+                    <option value="">Todos</option>
+                    {% for c in cursos_disponibles %}
+                        <option value="{{ c }}" {% if c == curso_seleccionado %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <label for="fecha_inicio" class="form-label">Desde</label>
+                <input type="date" id="fecha_inicio" name="fecha_inicio" class="form-control" value="{{ fecha_inicio }}">
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <label for="fecha_fin" class="form-label">Hasta</label>
+                <input type="date" id="fecha_fin" name="fecha_fin" class="form-control" value="{{ fecha_fin }}">
+            </div>
+
+            <div class="col-lg-3 col-md-6 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel-fill"></i> Aplicar
+                </button>
+                <a href="{% url 'ver_reportes' %}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-x-circle"></i> Limpiar
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-3 mb-5">
+        <div class="col-md-4">
+            <a href="{% url 'dashboard_admin' %}" class="btn btn-outline-secondary btn-lg w-100">
+                <i class="bi bi-arrow-left-circle-fill me-2"></i> Volver al Panel
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{% url 'reporte_alumnos_pdf' %}" class="btn btn-danger btn-lg w-100">
+                <i class="bi bi-file-earmark-pdf-fill me-2"></i> PDF General
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{% url 'reporte_alumnos_pdf' %}?curso={{ curso_seleccionado }}&fecha_inicio={{ fecha_inicio }}&fecha_fin={{ fecha_fin }}"
+                class="btn btn-danger btn-lg w-100">
+                <i class="bi bi-filter-circle-fill me-2"></i> PDF Filtrado
+            </a>
+        </div>
+    </div>
+
+    <h4 class="text-secondary mb-4 border-bottom pb-2">
+        <i class="bi bi-bar-chart-line"></i> Visualización de Datos
+    </h4>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-center text-danger mb-3">Distribución de Niveles de Riesgo</h5>
+                    <div style="height: 300px;">
+                        <canvas id="chartRiesgo"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-center text-info mb-3">Estado de Fichas (Abiertas / Cerradas)</h5>
+                    <div style="height: 300px;">
+                        <canvas id="chartFichas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-12">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-center text-success mb-3">Carga de Fichas por Psicólogo</h5>
+                    <div style="height: 400px;">
+                        <canvas id="chartPsico"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+function safeParse(data) {
+    try { return JSON.parse(data.replace(/'/g, '"')); }
+    catch { return []; }
+}
+
+// Config global
+Chart.defaults.font.family = 'system-ui, "Segoe UI", Roboto, sans-serif';
+Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(0,0,0,0.8)';
+
+// Gráfico de riesgo
+new Chart(document.getElementById('chartRiesgo'), {
+    type: 'doughnut',
+    data: {
+        labels: safeParse("{{ labels_riesgo|escapejs }}"),
+        datasets: [{
+            data: safeParse("{{ data_riesgo|escapejs }}"),
+            backgroundColor: ['#198754', '#ffc107', '#dc3545', '#6c757d']
+        }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } }, maintainAspectRatio: false }
+});
+
+// Gráfico de fichas
+new Chart(document.getElementById('chartFichas'), {
+    type: 'bar',
+    data: {
+        labels: safeParse("{{ labels_fichas|escapejs }}"),
+        datasets: [{
+            data: safeParse("{{ data_fichas|escapejs }}"),
+            backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545']
+        }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } }, maintainAspectRatio: false }
+});
+
+// Gráfico por psicólogo
+new Chart(document.getElementById('chartPsico'), {
+    type: 'bar',
+    data: {
+        labels: safeParse("{{ labels_psico|escapejs }}"),
+        datasets: [{
+            data: safeParse("{{ data_psico|escapejs }}"),
+            backgroundColor: '#0dcaf0',
+            borderRadius: 5
+        }]
+    },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } }, maintainAspectRatio: false }
+});
+</script>
+{% endblock %}

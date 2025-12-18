@@ -1,0 +1,32 @@
+# Entorno virtual
+venv/
+.env/
+
+# Archivos de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Archivos de logs
+*.log
+
+# Dumps de PostgreSQL
+*.sql
+*.dump
+*.backup
+
+# Configuración específica de VSCode o PyCharm
+.vscode/
+.idea/
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Archivos de migraciones (opcional ignorar si son solo de pruebas)
+# sisame/migrations/
+
+# Archivos de coverage o pruebas
+.coverage
+htmlcov/

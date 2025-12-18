@@ -1,0 +1,90 @@
+{% extends "core/base.html" %}
+{% block title %}Editar Ficha Clínica{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+
+  <!-- CABECERA -->
+  <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+    <h1 class="text-primary fs-3 fw-bold">
+      <i class="bi bi-pencil-square me-2"></i> Editar Ficha de {{ ficha.alumno.nombre }}
+    </h1>
+    <a href="{% url 'detalle_ficha' ficha.id %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left"></i> Volver a la Ficha
+    </a>
+  </div>
+
+  <!-- FORMULARIO -->
+  <div class="card shadow-lg p-5 mb-5 border-start border-4 border-primary">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <h4 class="mb-4 text-secondary border-bottom pb-2">Información de la Ficha</h4>
+
+      <!-- Alumno -->
+      <div class="mb-4">
+        <label for="{{ form.alumno.id_for_label }}" class="form-label fw-bold">
+          Alumno <span class="text-danger">*</span>
+        </label>
+        {{ form.alumno }}
+        {% if form.alumno.errors %}
+          <div class="text-danger small mt-1">{{ form.alumno.errors }}</div>
+        {% endif %}
+      </div>
+
+      <!-- Motivo -->
+      <div class="mb-4">
+        <label for="{{ form.motivo_consulta.id_for_label }}" class="form-label fw-bold">
+          Motivo de Consulta <span class="text-danger">*</span>
+        </label>
+        {{ form.motivo_consulta }}
+        {% for error in form.motivo_consulta.errors %}
+          <div class="alert alert-danger p-1 mt-1 small">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <!-- Diagnóstico -->
+      <div class="mb-4">
+        <label for="{{ form.diagnostico.id_for_label }}" class="form-label fw-bold">
+          Diagnóstico
+        </label>
+        {{ form.diagnostico }}
+        {% if form.diagnostico.errors %}
+          <div class="text-danger small mt-1">{{ form.diagnostico.errors }}</div>
+        {% endif %}
+      </div>
+
+      <!-- Observaciones -->
+      <div class="mb-5">
+        <label for="{{ form.observaciones.id_for_label }}" class="form-label fw-bold">
+          Observaciones
+        </label>
+        {{ form.observaciones }}
+        {% if form.observaciones.errors %}
+          <div class="text-danger small mt-1">{{ form.observaciones.errors }}</div>
+        {% endif %}
+      </div>
+
+      <!-- Errores generales -->
+      {{ form.non_field_errors }}
+
+      <!-- Hidden fields -->
+      {% for hidden in form.hidden_fields %}
+        {{ hidden }}
+      {% endfor %}
+
+      <!-- BOTONES -->
+      <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+        <a href="{% url 'detalle_ficha' ficha.id %}" class="btn btn-outline-secondary px-4">
+          <i class="bi bi-x-circle-fill me-1"></i> Cancelar
+        </a>
+        <button type="submit" class="btn btn-success px-4">
+          <i class="bi bi-save-fill me-1"></i> Guardar Cambios
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+{% endblock %}

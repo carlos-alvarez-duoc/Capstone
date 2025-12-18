@@ -1,0 +1,9 @@
+{% if user.is_authenticated %}
+  <span class="navbar-text me-3">Hola, {{ user.nombre }}</span>
+  <form action="{% url 'logout_personalizado' %}nline;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
+  </form>
+{% else %}
+  <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm">Iniciar sesión</a>
+{% endif %}

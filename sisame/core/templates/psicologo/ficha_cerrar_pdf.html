@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ titulo|default:"SISAME - Cierre de Ficha" }}</title>
+
+  <style>
+    /* Estilos compatibles con xhtml2pdf */
+    @page {
+        size: letter portrait;
+        margin: 1.7cm;
+    }
+
+    body {
+        font-family: Helvetica, sans-serif;
+        font-size: 10pt;
+        color: #111;
+        margin: 0;
+    }
+
+    h1 {
+        font-size: 16pt;
+        color: #004b87;
+        margin: 0 0 10px 0;
+        padding-bottom: 4px;
+        border-bottom: 2px solid #004b87;
+    }
+
+    h2 {
+        font-size: 12pt;
+        color: #333;
+        margin: 16px 0 6px 0;
+        padding-bottom: 3px;
+        border-bottom: 1px solid #aaa;
+    }
+
+    h3 {
+        font-size: 11pt;
+        margin: 12px 0 4px 0;
+        color: #004b87;
+    }
+
+    .box {
+        border: 1px solid #aaa;
+        padding: 8px;
+        margin-bottom: 10px;
+        background-color: #fff;
+    }
+
+    .label {
+        font-weight: bold;
+        color: #000;
+        width: 150px;
+        display: inline-block;
+    }
+
+    .data-row {
+        margin-bottom: 4px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9pt;
+        margin-top: 6px;
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        padding: 6px 6px;
+        vertical-align: top;
+        text-align: left;
+    }
+
+    th {
+        background-color: #004b87;
+        color: #fff;
+    }
+
+    pre {
+        white-space: pre-wrap;
+        margin: 0;
+        font-family: Helvetica, sans-serif;
+    }
+
+    .mapa-box {
+        border: 1px solid #000;
+        padding: 6px;
+        margin-top: 6px;
+        text-align: center;
+    }
+
+    .mapa-box img {
+        width: 560px;
+        max-width: 100%;
+        height: auto;
+    }
+
+    footer {
+        text-align: center;
+        font-size: 8pt;
+        color: #666;
+        margin-top: 16px;
+        border-top: 1px solid #ccc;
+        padding-top: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>SISAME</h1>
+  <p>Sistema Integral de Apoyo Psicológico Escolar</p>
+
+  <!-- DATOS DE LA FICHA -->
+  <h2>Datos de la Ficha</h2>
+  <div class="box">
+    <div class="data-row"><span class="label">N° Ficha:</span> {{ ficha.id }}</div>
+    <div class="data-row"><span class="label">Estado:</span> {{ ficha.get_estado_display }}</div>
+    <div class="data-row">
+      <span class="label">Psicólogo/a:</span>
+      {% if psicologo.first_name or psicologo.last_name %}
+        {{ psicologo.first_name }} {{ psicologo.last_name }}
+      {% else %}
+        {{ psicologo.email }}
+      {% endif %}
+    </div>
+    <div class="data-row"><span class="label">Fecha de cierre:</span> {{ ficha.fecha_cierre|date:"d-m-Y H:i" }}</div>
+  </div>
+
+  <!-- ALUMNO -->
+  <h2>Alumno</h2>
+  <div class="box">
+    <div class="data-row"><span class="label">Nombre:</span> {{ alumno.nombre }}</div>
+    <div class="data-row"><span class="label">RUT:</span> {{ alumno.RUT }}</div>
+    <div class="data-row"><span class="label">Curso:</span> {{ alumno.curso }}</div>
+    <div class="data-row"><span class="label">Establecimiento:</span> {{ alumno.establecimiento }}</div>
+    <div class="data-row"><span class="label">Nivel de Riesgo:</span> {{ alumno.nivel_riesgo }}</div>
+  </div>
+
+  <!-- DETALLES CLÍNICOS -->
+  <h3>Detalles Clínicos</h3>
+  <div class="box">
+    <div class="data-row">
+      <span class="label">Motivo de consulta:</span> <pre>{{ ficha.motivo_consulta }}</pre>
+    </div>
+    <div class="data-row">
+      <span class="label">Diagnóstico:</span> <pre>{{ ficha.diagnostico|default:"—" }}</pre>
+    </div>
+    <div class="data-row">
+      <span class="label">Observaciones:</span> <pre>{{ ficha.observaciones|default:"—" }}</pre>
+    </div>
+  </div>
+
+  <!-- ATENCIONES -->
+  <h2>Historial de Atenciones</h2>
+  {% if atenciones %}
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 15%;">Fecha</th>
+          <th style="width: 15%;">Método</th>
+          <th style="width: 35%;">Descripción</th>
+          <th style="width: 35%;">Plan de Trabajo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in atenciones %}
+          <tr>
+            <td>{{ a.fecha|date:"d/m/Y" }}</td>
+            <td>{{ a.get_metodo_display }}</td>
+            <td><pre>{{ a.descripcion|default:"—" }}</pre></td>
+            <td><pre>{{ a.plan_trabajo|default:"—" }}</pre></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No hay atenciones registradas.</p>
+  {% endif %}
+
+  <!-- SEGUIMIENTOS -->
+  <h2>Seguimientos y Recomendaciones</h2>
+  {% if seguimientos %}
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 18%;">Fecha</th>
+          <th style="width: 82%;">Observación</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for seg in seguimientos %}
+        <tr>
+          <td>{{ seg.fecha|date:"d/m/Y H:i" }}</td>
+          <td>
+            <pre>{{ seg.observacion }}</pre>
+            {% if seg.acciones %}
+              <p style="font-size:9pt; color:#004b87; margin:4px 0 0 0;">Acciones: {{ seg.acciones }}</p>
+            {% endif %}
+            {% if seg.autor %}
+              <p style="font-size:8pt; color:#666; margin:4px 0 0 0;">Registrado por: {{ seg.autor }}</p>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No hay seguimientos registrados.</p>
+  {% endif %}
+
+  <!-- RIESGO -->
+  <h2>Registro de Riesgo</h2>
+  {% if riesgos %}
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 25%;">Nivel</th>
+          <th style="width: 75%;">Detalle</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for riesgo in riesgos %}
+        <tr>
+          <td>{{ riesgo.get_nivel_display }}</td>
+          <td>{{ riesgo.descripcion|linebreaksbr }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No hay registros de riesgo.</p>
+  {% endif %}
+
+  <!-- CIERRE -->
+  <h2 style="page-break-before: always;">Cierre de Caso</h2>
+  <div class="box">
+    <div class="data-row">
+      <span class="label">Conclusión:</span> <pre>{{ cierre_texto }}</pre>
+    </div>
+
+    {% if ruta %}
+      <h3>Derivación</h3>
+      <div class="data-row"><span class="label">Destino:</span> {{ ruta.destino }}</div>
+      <div class="data-row"><span class="label">Motivo:</span> {{ ruta.motivo }}</div>
+    {% endif %}
+  </div>
+
+  {% if mapa_base64 %}
+    <h3>Mapa o Ruta Adjunta</h3>
+    <div class="mapa-box">
+      <img src="{{ mapa_base64 }}" alt="Mapa">
+    </div>
+  {% endif %}
+
+  <footer>
+    Documento generado automáticamente por SISAME.
+  </footer>
+
+</body>
+</html>
